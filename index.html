@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awolia School Attendance</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<link rel="stylesheet" href="styles.css">
+
+<style>
+  /* STA sub-menu: opens to the right, top-aligned with STA */
+  .dropdown-submenu { position: relative; }
+
+  .dropdown-submenu > .dropdown-menu {
+    top: 0;
+    left: 100%;
+    margin: 0;
+  }
+
+  /* Arrow pointing right */
+  .dropdown-submenu > .dropdown-toggle::after {
+    float: right;
+    margin-top: .5em;
+    transform: rotate(-90deg);
+  }
+
+  /* Show on click */
+  .dropdown-submenu.show > .dropdown-menu { display: block; }
+
+  /* Show on hover (desktop only) */
+  @media (min-width: 992px) {
+    .dropdown-submenu:hover > .dropdown-menu { display: block; }
+  }
+
+  /* Mobile: open below STA inside the list, no overlap */
+  @media (max-width: 991.98px) {
+    .dropdown-submenu > .dropdown-menu {
+      position: static;
+      margin-left: 1rem;
+      border: 0;
+    }
+  }
+
+  /* ===== Modern bright-blue dropdown menus ===== */
+.grade-menu .dropdown-menu {
+  background: linear-gradient(160deg, #1e88e5, #42a5f5) !important;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+  padding: 10px;
+  width: 100%;          /* same width as its button */
+  min-width: 0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.grade-menu .dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: center;
+  white-space: normal;      /* long names like "Awolia No.2(Nesr)-MSS" wrap */
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 10px 8px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: all 0.2s ease;
+}
+
+.grade-menu .dropdown-item:last-child,
+.grade-menu li:last-child .dropdown-item {
+  margin-bottom: 0;
+}
+
+.grade-menu .dropdown-item:hover,
+.grade-menu .dropdown-item:focus {
+  background: #fff;
+  color: #0b3d91;
+  transform: translateX(0) scale(1.03);
+}
+
+/* 📱 Phone: open under the button, not beside it */
+@media (max-width: 991.98px) {
+  .grade-menu .dropdown-menu {
+    left: 0;
+    top: 100%;
+    margin-left: 0;
+  }
+}
+/* ===== Teacher page: bright blue bar + equal buttons ===== */
+.top-bar9 {
+  background: linear-gradient(135deg, #1e88e5, #42a5f5) !important;
+}
+
+/* Buttons: deep blue so they stand out on the bright bar */
+.top-bar9 #mainMenu .nav-btn {
+  display: block;
+  width: 100%;
+  background: linear-gradient(135deg, #0b3d91, #1565c0) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  transition: all 0.25s ease;
+}
+.top-bar9 #mainMenu .nav-btn:hover,
+.top-bar9 #mainMenu .nav-btn:focus,
+.top-bar9 #mainMenu .nav-btn.show {
+  background: #fff !important;
+  color: #0b3d91 !important;
+  transform: translateY(-2px);
+}
+
+/* Attendance dropdown */
+.top-bar9 #mainMenu .dropdown-menu {
+  background: linear-gradient(160deg, #0b3d91, #1565c0) !important;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.top-bar9 #mainMenu .dropdown-item {
+  text-align: center;
+  white-space: normal;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 10px 8px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.15);
+}
+.top-bar9 #mainMenu .dropdown-item:hover,
+.top-bar9 #mainMenu .dropdown-item:focus {
+  background: #fff;
+  color: #0b3d91;
+  transform: none;
+}
+
+/* 💻 Computer: logo left (full height), title on top, buttons under it */
+@media (min-width: 992px) {
+  .top-bar9 > .container {
+    position: relative;
+    display: block;
+    padding: 10px 100px 10px 130px;   /* room for logo (left) and clock (right) */
+    min-height: 110px;
+  }
+
+  /* Logo: top-left, vertically centered over title + buttons */
+  .top-bar9 .navbar-brand {
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-size: 1.7rem;
+    white-space: nowrap;
+  }
+  .top-bar9 .navbar-brand img {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 95px;
+    height: 95px;
+    margin: 0;
+  }
+
+  /* Buttons: one row under the title */
+  .top-bar9 #mainMenu {
+    display: block !important;
+    margin-top: 8px;
+  }
+  .top-bar9 #mainMenu > .d-flex {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start;
+    gap: 12px !important;
+    margin-top: 0 !important;
+  }
+  .top-bar9 #mainMenu > .d-flex > .nav-btn,
+  .top-bar9 #mainMenu > .d-flex > .dropdown {
+    width: 165px !important;
+    flex: 0 0 165px !important;
+  }
+  .top-bar9 #mainMenu .nav-btn {
+    width: 100% !important;
+    font-size: 1rem;
+    padding: 10px 8px;
+  }
+  .top-bar9 #mainMenu .dropdown-menu {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Clock: right side, vertically centered */
+  .top-bar9 .clock-box {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+/* 📱 Phone: title on top in one line, 4 equal buttons in one row below, no hamburger */
+@media (max-width: 991.98px) {
+  .top-bar9 .container {
+    flex-wrap: wrap;
+  }
+
+  .top-bar9 .navbar-brand {
+    flex: 0 0 100%;
+    margin: 0;
+    gap: 8px;
+    white-space: nowrap;
+    font-size: clamp(0.7rem, 3.4vw, 1.3rem);
+  }
+  .top-bar9 .navbar-brand img {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* hide hamburger, always show the menu */
+  .top-bar9 .navbar-toggler {
+    display: none;
+  }
+  .top-bar9 #mainMenu {
+    display: block !important;
+    flex: 0 0 100%;
+    height: auto !important;
+  }
+
+  .top-bar9 #mainMenu > .d-flex {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px !important;
+    margin-top: 8px !important;
+    width: 100%;
+  }
+  .top-bar9 #mainMenu > .d-flex > .nav-btn,
+  .top-bar9 #mainMenu > .d-flex > .dropdown {
+    width: 100%;
+  }
+
+  .top-bar9 #mainMenu .nav-btn {
+    font-size: clamp(0.68rem, 3.2vw, 0.9rem);
+    padding: 9px 2px;
+    border-radius: 10px;
+  }
+  .top-bar9 #mainMenu .dropdown-toggle::after {
+    margin-left: 0.2em;
+  }
+
+  /* dropdown wider than its small button, aligned to its right edge */
+  .top-bar9 #mainMenu .dropdown-menu {
+    width: 170px;
+    min-width: 170px;
+    left: auto;
+    right: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-lg top-bar9">
+  <div class="container">
+    <a class="navbar-brand" href="#">
+      <img src="logo.png" alt="Logo">
+      AWOLIA-MSS Teacher Secure Login Page
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse justify-content-center" id="mainMenu">
+      <div class="d-flex flex-wrap gap-2 mt-3">
+
+        <a class="btn nav-btn" href="https://awolia-mss.netlify.app/">Home</a>
+        <a class="btn nav-btn" href="https://script.google.com/macros/s/AKfycbwaYbsJ91Rz2N-lVlZxAnEDTYgX5z8gurv-Sc5qgdTgf62peaXnZ0s7awuuUrGFDDqP/exec">Marklist</a>
+
+        <!-- Attendance dropdown -->
+        <div class="dropdown">
+          <a class="btn nav-btn dropdown-toggle" href="#" role="button"
+             data-bs-toggle="dropdown" aria-expanded="false">Attendance</a>
+
+          <ul class="dropdown-menu">
+
+            <!-- STA with sub-menu -->
+            <li class="dropdown-submenu">
+              <a class="dropdown-item dropdown-toggle" href="#">STA</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="stag9.html">Grade-9</a></li>
+                <li><a class="dropdown-item" href="stag10.html">Grade-10</a></li>
+                <li><a class="dropdown-item" href="stag11.html">Grade-11</a></li>
+                <li><a class="dropdown-item" href="stag12.html">Grade-12</a></li>
+              </ul>
+            </li>
+
+            <li><a class="dropdown-item" href="hrt.html" target="_blank" rel="noopener">HRTA</a></li>
+          </ul>
+        </div>
+
+        <a class="btn nav-btn" href="index.html">Back</a>
+
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= TITLE ================= -->
+<div class="portal-title">
+  “Hi Teacher! You are the seed of endless possibilities; make yourself the inspiration that students remember.”
+</div>
+
+<!-- ================= CONTENT ================= -->
+<section class="hero">
+  <div class="portal-box">
+    <h1>Welcome, Teacher! This is your portal.</h1>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  © 2024 Ahmu-Tec | Academic Portal
+  <div class="contact-info">
+    <p><i class="fas fa-phone"></i> +251 912 66 87 87</p>
+    <p><i class="fas fa-envelope"></i> abuhanifa0915@gmail.com</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Click on STA toggles its sub-menu
+  document.querySelectorAll('.dropdown-submenu > a').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation(); // keep the Attendance menu open
+      el.parentElement.classList.toggle('show');
+    });
+  });
+
+  // Reset sub-menu when Attendance menu closes
+  document.querySelectorAll('.dropdown').forEach(function (d) {
+    d.addEventListener('hidden.bs.dropdown', function () {
+      d.querySelectorAll('.dropdown-submenu.show').forEach(function (s) {
+        s.classList.remove('show');
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
